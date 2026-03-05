@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Game Hub</title>
+    <style>
+        /* =========================================
+           ส่วนที่ 1: การออกแบบสไตล์ (CSS) - Minimal Glassmorphism
+           ========================================= */
+        
+        :root {
+            /* โทนสีพื้นหลังอ้างอิงจากภาพ (ฟ้า/ม่วงอ่อน) */
+            --bg-gradient: linear-gradient(135deg, #81cdef 0%, #b2d6ef 50%, #92bce6 100%);
+            --card-bg: rgba(255, 255, 255, 0.25);
+            --card-border: rgba(255, 255, 255, 0.4);
+            --text-main: #1b14a6; /* สีน้ำเงินเข้มตามรูปอ้างอิง */
+            --text-sub: rgba(27, 20, 166, 0.75); /* สีน้ำเงินเข้มโปร่งแสง */
+            --btn-gradient: linear-gradient(90deg, #6a11cb 0%, #2575fc 100%); /* ปุ่มสีม่วง */
+            --star-color: #ffc107;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            display: flex;
+            justify-content: center;
+            color: var(--text-main);
+            -webkit-tap-highlight-color: transparent;
+            min-height: 100vh;
+        }
+
+        /* คอนเทนเนอร์หลัก กำหนดขนาดให้เหมาะกับมือถือ */
+        .app-container {
+            width: 100%;
+            max-width: 500px;
+            padding: 30px 20px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ================= Header ================= */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            animation: fadeInDown 0.6s ease forwards;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            font-weight: 800;
+            margin: 0;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 10px rgba(255, 255, 255, 0.5); /* ปรับเงาเป็นสีขาวให้ตัวหนังสือสีเข้มอ่านง่ายขึ้น */
+        }
+
+        .header p {
+            font-size: 14px;
+            margin: 5px 0 0 0;
+            color: var(--text-sub);
+        }
+
+        /* ================= Game List & Card ================= */
+        .game-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px; /* ระยะห่างระหว่างการ์ด */
+        }
+
+        /* สไตล์ของการ์ดแบบกระจก (Glassmorphism) */
+        .game-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+            animation: fadeInUp 0.5s ease forwards;
+            opacity: 0; /* ซ่อนไว้รอ animation */
+        }
+
+        .game-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.1);
+            background: rgba(255, 255, 255, 0.35);
+        }
+
+        .game-card:active {
+            transform: scale(0.97);
+        }
+
+        /* โลโก้สี่เหลี่ยมมุมมน */
+        .icon-wrapper {
+            width: 84px;
+            height: 84px;
+            border-radius: 20px; /* มุมมน */
+            background: rgba(255, 255, 255, 0.1); /* สีพื้นจางๆ กรณีรูปโปร่งใส */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-shrink: 0;
+            overflow: hidden; /* ให้รูปไม่ล้นขอบมุมมน */
+        }
+
+        /* รูปไอคอนเกม */
+        .icon-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* ให้รูปเต็มกรอบ */
+        }
+
+        /* ส่วนข้อมูลตรงกลาง */
+        .game-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            overflow: hidden; /* ป้องกันข้อความล้น */
+        }
+
+        .game-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-shadow: 0 1px 2px rgba(255, 255, 255, 0.5); /* ปรับเงาเป็นสีขาว */
+        }
+
+        /* ปุ่ม Play (ด้านขวา ขนาดเท่าโลโก้) */
+        .play-btn {
+            background: var(--btn-gradient);
+            color: #fff;
+            border: none;
+            width: 84px;
+            height: 54px;
+            border-radius: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 14px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            box-shadow: 0 4px 15px rgba(106, 17, 203, 0.3);
+            pointer-events: none; /* ปิดไม่ให้ตัวปุ่มรับ event ตรงๆ เพื่อให้กดตรงไหนของการ์ดก็ได้ */
+            flex-shrink: 0;
+        }
+
+        /* ================= States (Loading/Error) ================= */
+        .loading, .error-message {
+            text-align: center;
+            color: var(--text-main);
+            margin-top: 50px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .spinner {
+            width: 36px;
+            height: 36px;
+            border: 4px solid rgba(27, 20, 166, 0.15); /* ปรับสีขอบเป็นสีน้ำเงินอ่อน */
+            border-top-color: var(--text-main); /* เปลี่ยนเป็นสีน้ำเงินเข้มตามข้อความ */
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 12px;
+        }
+
+        /* ================= Animations ================= */
+        @keyframes spin { 
+            100% { transform: rotate(360deg); } 
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- ส่วนหัว (Header) -->
+        <header class="header">
+            <h1>Game Hub</h1>
+            <p>รวมเกมสนุกๆ พร้อมเล่นทันที</p>
+        </header>
+
+        <!-- รายการเกม -->
+        <div id="games-list" class="game-list">
+            <!-- Loading State -->
+            <div id="loading" class="loading">
+                <div class="spinner"></div>
+                <div>กำลังโหลดข้อมูล...</div>
+            </div>
+            <!-- Error State -->
+            <div id="error" class="error-message" style="display: none;">
+                ไม่สามารถโหลดข้อมูลเกมได้ กรุณาลองใหม่อีกครั้ง
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================
+         ส่วนที่ 2: การทำงาน (JavaScript)
+         ========================================= -->
+    <script>
+        // กำหนด URL ของ Google Sheet (CSV) - วางลิงก์ CSV ของคุณที่นี่
+        const GOOGLE_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTJlcL-RoMs4FXCQNG-ddZuaFw4ROxMG2HYaEAGQq6QVVZ8Vj3-gaR9ntRIjJ4j4eqMmuVNdenb-Jg_/pub?output=csv";
+
+        const listContainer = document.getElementById('games-list');
+        const loadingSpinner = document.getElementById('loading');
+        const errorMessage = document.getElementById('error');
+
+        // ฟังก์ชันดึงข้อมูลจาก Google Sheet
+        async function loadGames() {
+            try {
+                const response = await fetch(GOOGLE_SHEET_CSV_URL);
+                if (!response.ok) throw new Error('Network response was not ok');
+                
+                const csvText = await response.text();
+                const games = parseCSV(csvText);
+
+                // กรองเอาเฉพาะเกมที่ status เป็น active
+                const activeGames = games.filter(game => {
+                    return game.status && game.status.toLowerCase().trim() === 'active';
+                });
+
+                renderGames(activeGames);
+
+            } catch (error) {
+                console.error("Error loading games:", error);
+                loadingSpinner.style.display = 'none';
+                errorMessage.style.display = 'flex';
+            }
+        }
+
+        // ฟังก์ชันแปลง CSV เป็น Object
+        function parseCSV(csvText) {
+            const lines = csvText.split('\n');
+            const result = [];
+            const headers = lines[0].split(',').map(header => header.trim().replace(/"/g, '').toLowerCase());
+
+            for (let i = 1; i < lines.length; i++) {
+                if (!lines[i].trim()) continue;
+                const currentLine = lines[i].split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/);
+                const obj = {};
+                headers.forEach((header, index) => {
+                    let val = currentLine[index] ? currentLine[index].trim().replace(/^"|"$/g, '') : '';
+                    obj[header] = val;
+                });
+                result.push(obj);
+            }
+            return result;
+        }
+
+        // ฟังก์ชันแสดงผลรายการเกม
+        function renderGames(games) {
+            loadingSpinner.style.display = 'none';
+            // ล้างข้อมูลเก่า ยกเว้น loading/error
+            listContainer.querySelectorAll('.game-card').forEach(el => el.remove());
+
+            if (games.length === 0) {
+                listContainer.innerHTML += '<div style="text-align: center; color: rgba(255,255,255,0.7); margin-top: 30px;">ยังไม่มีเกมที่เปิดใช้งาน</div>';
+                return;
+            }
+
+            games.forEach((game, index) => {
+                const gameElement = createGameCard(game, index);
+                listContainer.appendChild(gameElement);
+            });
+        }
+
+        // ฟังก์ชันสร้าง UI ของการ์ดแต่ละเกม
+        function createGameCard(game, index) {
+            const cardDiv = document.createElement('div');
+            cardDiv.className = 'game-card';
+            
+            // หน่วงเวลาให้การ์ดค่อยๆ ลอยขึ้นมาทีละอัน
+            cardDiv.style.animationDelay = `${index * 0.1}s`;
+
+            // HTML โครงสร้างของการ์ดแบบใหม่ (ไอคอน - ชื่อ - ปุ่ม)
+            cardDiv.innerHTML = `
+                <!-- โลโก้สี่เหลี่ยมมุมมน -->
+                <div class="icon-wrapper">
+                    <img src="${game.icon_url || 'https://via.placeholder.com/150?text=Icon'}" 
+                         alt="${game.game_name}"
+                         onerror="this.src='https://via.placeholder.com/150/000000/FFFFFF/?text=Game'">
+                </div>
+                
+                <!-- ข้อมูลตัวหนังสือ (ชื่อเกม) -->
+                <div class="game-info">
+                    <div class="game-title">${game.game_name || 'Unknown Game'}</div>
+                </div>
+
+                <!-- ปุ่ม PLAY ด้านขวา -->
+                <button class="play-btn">PLAY</button>
+            `;
+
+            // ตั้งค่าให้คลิกที่การ์ดแล้วเปิดลิงก์ในแท็บใหม่
+            cardDiv.addEventListener('click', () => {
+                if(game.game_url) {
+                    window.open(game.game_url, '_blank', 'noopener,noreferrer');
+                }
+            });
+
+            return cardDiv;
+        }
+
+        // เริ่มทำงานเมื่อหน้าเว็บโหลดเสร็จ
+        document.addEventListener('DOMContentLoaded', loadGames);
+
+    </script>
+</body>
+</html>
